@@ -1,0 +1,10 @@
+{
+  "name": "Nisarga",
+  "short_name": "Nisarga",
+  "description": "Your network, naturally connected.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#090D0B",
+  "theme_color": "#090D0B",
+  "icons": []
+}
