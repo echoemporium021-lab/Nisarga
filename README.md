@@ -7,6 +7,15 @@ A digital identity and networking workspace: share a profile, meet people throug
 - Responsive dark dashboard and navigation
 - Installable PWA shell and offline homepage cache
 
+## Phase 2 — Identity and networking
+- Supabase email/password signup and sign-in
+- Cloud identity profile save/load and public profile view
+- Public profile connect request action
+- Incoming/outgoing request controls (accept/decline/cancel)
+- Connections list with contact details fetched only when explicitly opted-in
+- Browser session storage with refresh-token renewal
+
+
 ## Phase 2 prototype — Identity and contact flow
 - Identity form and local browser save
 - Profile preview route at `/p/[slug]`
@@ -16,12 +25,12 @@ A digital identity and networking workspace: share a profile, meet people throug
 - Dashboard identity, contacts/connections and sharing navigation wired to routes
 
 ## Current limitations — important
-The current identity/contact prototype uses browser `localStorage`. It is **not a shared public profile database**: another phone/browser cannot retrieve a saved profile yet. Contact saves are local to that browser and do not create a real connection between two accounts. Authentication, server-side profile storage, connection requests, mutual acceptance, cross-device contact exchange, and AI features are not live.
+The cloud networking foundation is implemented, but browser/device QA and a complete two-account end-to-end connection test are still pending. Identity drafts and the optional local contact-save feature may use browser `localStorage`; cloud profile and networking records are stored in Supabase. Profile email and phone remain private unless their owner opts to share them with accepted connections. AI features are not live.
 
 QR generation currently uses an external QR image endpoint, so it requires an internet connection to render the code. The NFC writer stores a URL on a compatible NDEF tag; the URL must be backed by a public server profile for cross-device networking to work.
 
 ## Backend foundation
-`supabase/migrations/0001_network_core.sql` contains the initial schema and RLS policies for profiles, private contact details, connection requests, accepted connections, a public profile view, and a consent-aware contact lookup function. It has **not been applied to a connected Supabase project yet**.
+`supabase/migrations/0001_network_core.sql` and `0002_security_hardening.sql` document the schema and security policies for profiles, private contact details, requests, connections, public profile view, and consent-aware contact lookup. Both migrations have been applied to the connected Supabase project. Row-level security is enabled on all four core tables.
 
 ## Deployment / verification
 - Vercel project connected to this GitHub repository.
