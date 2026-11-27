@@ -11,7 +11,7 @@ import {
 const navItems = [
   { label: "Overview", icon: LayoutDashboard },
   { label: "My identity", icon: Fingerprint },
-  { label: "Connections", icon: Users, count: "12" },
+  { label: "Connections", icon: Users },
   { label: "Contacts", icon: ContactRound },
   { label: "AI representative", icon: Sparkles },
 ];
@@ -34,9 +34,9 @@ export default function Home() {
 
           <div className="mt-12 px-3 text-[10px] font-semibold uppercase tracking-[.2em] text-[#718078]">Workspace</div>
           <nav className="mt-3 space-y-1">
-            {navItems.map(({ label, icon: Icon, count }) => (
+            {navItems.map(({ label, icon: Icon }) => (
               <button key={label} onClick={() => { setActive(label); setMenuOpen(false); }} className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm transition ${active === label ? "border border-[#314637] bg-[#17231B] text-[#C7E6C3]" : "text-[#A0ADA5] hover:bg-[#141D18] hover:text-white"}`}>
-                <Icon size={17}/><span className="flex-1">{label}</span>{count && <span className="rounded-md bg-[#26372B] px-2 py-0.5 text-[10px] text-moss">{count}</span>}
+                <Icon size={17}/><span className="flex-1">{label}</span>
               </button>
             ))}
           </nav>
