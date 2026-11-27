@@ -35,7 +35,7 @@ export default function Home() {
           <div className="mt-12 px-3 text-[10px] font-semibold uppercase tracking-[.2em] text-[#718078]">Workspace</div>
           <nav className="mt-3 space-y-1">
             {navItems.map(({ label, icon: Icon }) => (
-              <button key={label} onClick={() => { setActive(label); setMenuOpen(false); }} className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm transition ${active === label ? "border border-[#314637] bg-[#17231B] text-[#C7E6C3]" : "text-[#A0ADA5] hover:bg-[#141D18] hover:text-white"}`}>
+              <button key={label} onClick={() => { setMenuOpen(false); if (label === "My identity") { window.location.assign("/identity"); return; } setActive(label); }} className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm transition ${active === label ? "border border-[#314637] bg-[#17231B] text-[#C7E6C3]" : "text-[#A0ADA5] hover:bg-[#141D18] hover:text-white"}`}>
                 <Icon size={17}/><span className="flex-1">{label}</span>
               </button>
             ))}
@@ -84,7 +84,7 @@ export default function Home() {
                 <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-[40px]">Good to have you here.</h1>
                 <p className="mt-2 max-w-xl text-sm leading-6 text-muted">Your identity, relationships and opportunities — thoughtfully connected in one place.</p>
               </div>
-              <button className="inline-flex h-11 items-center justify-center gap-2 self-start rounded-xl bg-moss px-4 text-sm font-semibold text-[#102014] transition hover:bg-[#B8E2B5] sm:self-auto"><Plus size={17}/> Create your identity</button>
+              <button onClick={() => window.location.assign("/identity")} className="inline-flex h-11 items-center justify-center gap-2 self-start rounded-xl bg-moss px-4 text-sm font-semibold text-[#102014] transition hover:bg-[#B8E2B5] sm:self-auto"><Plus size={17}/> Create your identity</button>
             </div>
 
             <div className="relative mt-9 overflow-hidden rounded-[26px] border border-[#344A39] bg-[radial-gradient(ellipse_at_85%_15%,rgba(103,151,102,.22),transparent_38%),linear-gradient(115deg,#142019,#101813_65%,#17251B)] p-6 shadow-glow sm:p-9">
@@ -93,7 +93,7 @@ export default function Home() {
                 <h2 className="mt-5 text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">One identity.<br/>More meaningful connections.</h2>
                 <p className="mt-3 max-w-md text-sm leading-6 text-[#AAB9AC]">Create a business profile you can share anywhere. Let people discover you, connect with consent and keep every relationship organised.</p>
                 <div className="mt-6 flex flex-wrap gap-3">
-                  <button className="rounded-xl bg-[#B4DDB0] px-4 py-2.5 text-sm font-semibold text-[#142318] hover:bg-[#C5E8C1]">Set up profile <ArrowUpRight size={15} className="ml-1 inline"/></button>
+                  <button onClick={() => window.location.assign("/identity")} className="rounded-xl bg-[#B4DDB0] px-4 py-2.5 text-sm font-semibold text-[#142318] hover:bg-[#C5E8C1]">Set up profile <ArrowUpRight size={15} className="ml-1 inline"/></button>
                   <button className="rounded-xl border border-[#526B56] px-4 py-2.5 text-sm font-medium text-[#D5E3D5] hover:bg-white/5">Explore Nisarga</button>
                 </div>
               </div>
