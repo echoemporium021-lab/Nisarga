@@ -1,0 +1,15 @@
+"use client";
+import {useEffect,useState} from "react";
+import Link from "next/link";
+import {ArrowLeft,ContactRound,Trash2,Mail,Phone,Building2} from "lucide-react";
+type Contact={name:string;headline:string;company:string;location:string;phone:string;email:string;website:string;about:string};
+const KEY="nisarga-contacts-v1";
+export default function ContactsPage(){
+ const [contacts,setContacts]=useState<Contact[]>([]);
+ useEffect(()=>{try{const value=JSON.parse(localStorage.getItem(KEY)||"[]");if(Array.isArray(value))setContacts(value);}catch{}},[]);
+ function remove(index:number){const next=contacts.filter((_,i)=>i!==index);setContacts(next);localStorage.setItem(KEY,JSON.stringify(next));}
+ return <main className="min-h-screen bg-[#090D0B] text-[#F2F5F1] px-4 py-8 sm:px-8"><div className="mx-auto max-w-3xl"><Link href="/" className="inline-flex items-center gap-2 text-sm text-[#93A39A] hover:text-white"><ArrowLeft size={16}/> Dashboard</Link><h1 className="mt-8 text-3xl font-semibold">Contacts</h1><p className="mt-2 text-sm text-[#93A39A]">People you saved while testing Nisarga’s contact exchange.</p>
+ {contacts.length===0?<section className="mt-6 rounded-2xl border border-[#26352D] bg-[#111915] p-8 text-center"><ContactRound className="mx-auto text-[#A4D5A2]" size={28}/><h2 className="mt-3 font-semibold">No contacts yet</h2><p className="mt-2 text-sm text-[#93A39A">Visit a profile and use “Save contact” to add someone here.</p><Link href="/identity" className="mt-5 inline-flex rounded-xl bg-[#A4D5A2] px-4 py-2 text-sm font-semibold text-[#102014]">Create your identity</Link></section>:<div className="mt-6 space-y-3">{contacts.map((c,i)=><article key={c.email+"-"+i} className="rounded-2xl border border-[#26352D] bg-[#111915] p-5"><div className="flex items-start gap-3"><div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#1A2A1E] text-[#A4D5A2]"><ContactRound size={19}/></div><div className="min-w-0 flex-1"><h2 className="font-semibold">{c.name||"Unnamed contact"}</h2><p className="mt-1 text-sm text-[#A4D5A2]">{c.headline}{c.company?" · "+c.company:""}</p>{c.location&&<p className="mt-1 text-xs text-[#93A39A">{c.location}</p>}</div><button onClick={()=>remove(i)} aria-label="Remove contact" className="rounded-lg p-2 text-[#93A39A] hover:bg-red-950/30 hover:text-red-300"><Trash2 size={16}/></button></div><div className="mt-4 flex flex-wrap gap-3 text-xs">{c.email&&<a href={"mailto:"+c.email} className="inline-flex items-center gap-1 text-[#A4D5A2]"><Mail size={14}/>{c.email}</a>}{c.phone&&<a href={"tel:"+c.phone} className="inline-flex items-center gap-1 text-[#A4D5A2]"><Phone size={14}/>{c.phone}</a>}</div></article>)}</div>}
+ <div className="mt-5 rounded-xl border border-amber-900/40 bg-amber-950/20 p-3 text-xs leading-5 text-amber-200">Contacts currently stay on this browser/device. Real cross-device syncing, authentication, and mutual consent exchange require backend integration.</div>
+ </div></main>;
+}
