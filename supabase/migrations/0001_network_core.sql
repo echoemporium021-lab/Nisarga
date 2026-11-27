@@ -27,7 +27,7 @@ create table if not exists public.profile_contact_details (
 );
 
 create table if not exists public.connection_requests (
-  id uuid primary primary key default gen_random_uuid(),
+  id uuid primary key default gen_random_uuid(),
   requester_id uuid not null references public.profiles(user_id) on delete cascade,
   recipient_id uuid not null references public.profiles(user_id) on delete cascade,
   message text,
