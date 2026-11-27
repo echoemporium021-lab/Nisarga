@@ -123,3 +123,41 @@ $$;
 
 grant select on public.public_profiles to anon, authenticated;
 grant execute on function public.get_connection_contact(uuid) to authenticated;
+
+-- Restrict request updates to the recipient accepting/declining or requester cancelling.
+create or replace function public.guard_connection_request_update()
+returns trigger language plpgsql
+as $$
+begin
+  if new.requester_id <> old.requester_id or new.recipient_id <> old.recipient_id
+     or new.created_at <> old.created_at then
+    raise exception 'Connection participants and creation time cannot be changed';
+  end if;
+  if old.status <> 'pending' then
+    raise exception 'Only pending requests can be changed';
+  end if;
+  if auth.uid() = old.recipient_id then
+    if new.status not in ('accepted','declined') or new.message is distinct from old.message then
+      raise exception 'Recipient can only accept or decline a pending request';
+    end if;
+  elsif auth.uid() = old.requester_id then
+    if new.status <> 'cancelled' or new.message is distinct from old.message then
+      raise exception 'Requester can only cancel a pending request';
+    end if;
+  else
+    raise exception 'Not a participant in this request';
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists connection_request_update_guard on public.connection_requests;
+create trigger connection_request_update_guard
+  before update on public.connection_requests
+  for each row execute function public.guard_connection_request_update();
+
+drop policy if exists "Recipient can respond to request" on public.connection_requests;
+drop policy if exists "Participants update pending requests" on public.connection_requests;
+create policy "Participants update pending requests" on public.connection_requests
+  for update to authenticated
+  using (auth.uid() = recipient_id or auth.uid() = requester_id)
+  with check (auth.uid() = recipient_id or auth.uid() = requester_id);
