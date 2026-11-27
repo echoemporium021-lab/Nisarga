@@ -44,7 +44,7 @@ export default function Home() {
           <div className="mt-10 px-3 text-[10px] font-semibold uppercase tracking-[.2em] text-[#718078]">Manage</div>
           <nav className="mt-3 space-y-1">
             <button onClick={() => setActive("Business profile")} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm text-[#A0ADA5] hover:bg-[#141D18]"><BriefcaseBusiness size={17}/>Business profile</button>
-            <button onClick={() => setActive("QR & sharing")} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm text-[#A0ADA5] hover:bg-[#141D18]"><QrCode size={17}/>QR & sharing</button>
+            <a href="/nfc" className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm text-[#A0ADA5] hover:bg-[#141D18]"><QrCode size={17}/>NFC & QR sharing</a>
             <button onClick={() => setActive("Settings")} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm text-[#A0ADA5] hover:bg-[#141D18]"><Settings2 size={17}/>Settings</button>
           </nav>
 
