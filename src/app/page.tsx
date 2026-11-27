@@ -35,7 +35,7 @@ export default function Home() {
           <div className="mt-12 px-3 text-[10px] font-semibold uppercase tracking-[.2em] text-[#718078]">Workspace</div>
           <nav className="mt-3 space-y-1">
             {navItems.map(({ label, icon: Icon }) => (
-              <button key={label} onClick={() => { setMenuOpen(false); if (label === "My identity") { window.location.assign("/identity"); return; } setActive(label); }} className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm transition ${active === label ? "border border-[#314637] bg-[#17231B] text-[#C7E6C3]" : "text-[#A0ADA5] hover:bg-[#141D18] hover:text-white"}`}>
+              <button key={label} onClick={() => { setMenuOpen(false); if (label === "My identity") { window.location.assign("/identity"); return; } if (label === "Contacts" || label === "Connections") { window.location.assign("/contacts"); return; } setActive(label); }} className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm transition ${active === label ? "border border-[#314637] bg-[#17231B] text-[#C7E6C3]" : "text-[#A0ADA5] hover:bg-[#141D18] hover:text-white"}`}>
                 <Icon size={17}/><span className="flex-1">{label}</span>
               </button>
             ))}
@@ -43,7 +43,7 @@ export default function Home() {
 
           <div className="mt-10 px-3 text-[10px] font-semibold uppercase tracking-[.2em] text-[#718078]">Manage</div>
           <nav className="mt-3 space-y-1">
-            <button onClick={() => setActive("Business profile")} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm text-[#A0ADA5] hover:bg-[#141D18]"><BriefcaseBusiness size={17}/>Business profile</button>
+            <button onClick={() => window.location.assign("/identity")} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm text-[#A0ADA5] hover:bg-[#141D18]"><BriefcaseBusiness size={17}/>Business profile</button>
             <a href="/nfc" className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm text-[#A0ADA5] hover:bg-[#141D18]"><QrCode size={17}/>NFC & QR sharing</a>
             <button onClick={() => setActive("Settings")} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm text-[#A0ADA5] hover:bg-[#141D18]"><Settings2 size={17}/>Settings</button>
           </nav>
@@ -124,7 +124,7 @@ export default function Home() {
                     {title:"Create your personal identity",desc:"Add your name, role and a profile photo",icon:Fingerprint},
                     {title:"Add your business details",desc:"Help people understand what you do",icon:BriefcaseBusiness},
                     {title:"Share your connection QR",desc:"Meet people and exchange details with consent",icon:QrCode},
-                  ].map(({title,desc,icon:Icon},i)=><button key={title} className="flex w-full items-center gap-4 rounded-xl border border-line bg-[#0D1410] p-4 text-left transition hover:border-[#45634A]"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#1B2A20] text-moss"><Icon size={18}/></div><div className="min-w-0 flex-1"><div className="text-sm font-medium">{title}</div><div className="mt-1 text-xs text-muted">{desc}</div></div><span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#3A4B3E] text-[10px] text-muted">{i+1}</span></button>)}
+                  ].map(({title,desc,icon:Icon},i)=><button key={title} onClick={() => window.location.assign(i === 2 ? "/nfc" : "/identity")} className="flex w-full items-center gap-4 rounded-xl border border-line bg-[#0D1410] p-4 text-left transition hover:border-[#45634A]"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#1B2A20] text-moss"><Icon size={18}/></div><div className="min-w-0 flex-1"><div className="text-sm font-medium">{title}</div><div className="mt-1 text-xs text-muted">{desc}</div></div><span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#3A4B3E] text-[10px] text-muted">{i+1}</span></button>)}
                 </div>
               </div>
               <div className="flex flex-col rounded-2xl border border-line bg-panel/70 p-5 sm:p-6">
