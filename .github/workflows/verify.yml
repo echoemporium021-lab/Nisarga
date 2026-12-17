@@ -13,7 +13,7 @@ jobs:
           POSTGRES_PASSWORD: disposable-ci-migration
           POSTGRES_DB: nisarga_ci
         ports: ['5432:5432']
-        options: --health-cmd pg_isready --health-interval 4s --health-timeout 4s --health-retries 10
+        options: --health-cmd "pg_isready -U migration_owner -d nisarga_ci" --health-interval 4s --health-timeout 4s --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

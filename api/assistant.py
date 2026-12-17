@@ -210,7 +210,7 @@ def draft_message(contact, kind):
         and "{name}" in candidate and "{company}" in candidate
         and set(re.findall(r"\{[^}]*\}", candidate)) == {"{name}", "{company}"}
     )
-    pattern = candidate if valid else TEMPLATES[kind]
+    pattern = candidate if isinstance(candidate, str) and valid else TEMPLATES[kind]
     # One pass avoids interpreting a contact's name or company as another template.
     values = {"name": contact["name"], "company": contact.get("company") or "your work"}
     message = re.sub(r"\{(name|company)\}", lambda m: values[m[1]], pattern)

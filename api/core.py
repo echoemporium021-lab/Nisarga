@@ -25,7 +25,7 @@ try:
     import psycopg
     from psycopg.rows import dict_row
 except ModuleNotFoundError:
-    psycopg = None
+    psycopg = None  # type: ignore[assignment]  # SQLite-only local installation
 
 ROOT = Path(__file__).resolve().parent.parent
 INTEGRITY_ERRORS = (sqlite3.IntegrityError,) + ((psycopg.IntegrityError,) if psycopg else ())
@@ -92,19 +92,18 @@ def _connect(postgres: bool, target: str) -> Iterator[Transaction]:
         if psycopg is None:
             raise RuntimeError("Install psycopg[binary] to use PostgreSQL.")
         settings = psycopg.conninfo.conninfo_to_dict(target)
-        host = settings.get("host", "")
+        host = str(settings.get("host") or "")
         try:
             loopback = ipaddress.ip_address(host).is_loopback
         except ValueError:
             loopback = host == "localhost"
-        tls: dict[str, str] = {}
         if not loopback:
-            mode = settings.get("sslmode", "require")
+            mode = str(settings.get("sslmode") or "require")
             if mode not in {"require", "verify-ca", "verify-full"}:
                 raise RuntimeError("Use TLS for remote PostgreSQL connections.")
-            tls["sslmode"] = mode
+            target = psycopg.conninfo.make_conninfo(target, sslmode=mode)
         connection = psycopg.connect(target, row_factory=dict_row, connect_timeout=8,
-                                     prepare_threshold=None, **tls)
+                                     prepare_threshold=None)
     else:
         path = Path(target)
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -166,6 +165,8 @@ def _migrate(postgres: bool, target: str, runtime_role: str | None = None) -> No
                 if tx.execute("SELECT 1 FROM pg_roles WHERE rolname=?", (role,)).fetchone():
                     tx.execute(f"REVOKE ALL ON SCHEMA nisarga_v2 FROM {role}")
                     tx.execute(f"REVOKE ALL ON ALL TABLES IN SCHEMA nisarga_v2 FROM {role}")
+            if not runtime_role:
+                raise RuntimeError("A separate PostgreSQL runtime role is required.")
             role_id = psycopg.sql.Identifier(runtime_role)
             tx.connection.execute(psycopg.sql.SQL("GRANT USAGE ON SCHEMA nisarga_v2 TO {}").format(role_id))
             tx.connection.execute(psycopg.sql.SQL("GRANT SELECT,INSERT,UPDATE,DELETE ON ALL TABLES IN SCHEMA nisarga_v2 TO {}").format(role_id))
