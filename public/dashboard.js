@@ -38,19 +38,22 @@ function approvedProfileURL(url){try{const u=new URL(url,location.origin);return
 const state={profile:{},owner:{},contacts:[],requests:[],analytics:{},conversations:[],messages:[],conversation:'',draft:'',filter:'All',stage:'All stages',sort:'Newest',query:'',requestFilter:'Pending',contactForDraft:'',tab:'overview',seq:0};
 let noticeTimer,stopCamera,stopNfc;
 function tell(message){toast.textContent=message;toast.hidden=false;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>toast.hidden=true,4400);}
-function errMessage(detail){if(typeof detail==='string')return detail;if(Array.isArray(detail))return detail.map(r=>String(r.msg||'Invalid field')).join('. ');return 'The request could not be completed.';}
 async function api(path,method='GET',data){
  const opts={method,credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}};
+ if(method!=='GET' && state.owner.id)opts.headers['X-Nisarga-Owner']=state.owner.id;
  if(data instanceof FormData)opts.body=data;
  else if(data!==undefined){opts.headers['Content-Type']='application/json';opts.body=JSON.stringify(data);}
  let r;try{r=await fetch(path,opts);}catch{throw Error('Connection unavailable. Reconnect and try again.');}
- let body;try{body=await r.json();}catch{body={};}
- if(r.status===401&&path!=='/api/auth/delete'){location.assign('/login');throw Error('Sign in to open your workspace.');}
- if(!r.ok)throw Error(errMessage(body.detail || body.error || ('Request failed ('+r.status+').')));
- return body;
+ if(r.status===401 && path!=='/api/auth/delete'){
+   if(!state.owner.id){location.assign('/login');throw Error('Sign in to open your workspace.');}
+   const expired=Error('Your session expired. Sign in to the same account in another tab, then retry here.');
+   expired.signIn=true;
+   throw expired;
+ }
+ return readApiResponse(r);
 }
 function showDialog(title,html){by('modalTitle').textContent=title;modalBody.innerHTML=html;modal.querySelector('.dialogError')?.remove();if(!modal.open)modal.showModal();}
-function formError(error,target){let box=target.querySelector('.actionError');if(!box){box=document.createElement('p');box.className='actionError error';box.setAttribute('role','alert');target.append(box);}box.textContent=error.message||'Please try again.';box.scrollIntoView({block:'nearest'});}
+function formError(error,target){let box=target.querySelector('.actionError');if(!box){box=document.createElement('p');box.className='actionError error';box.setAttribute('role','alert');target.append(box);}box.textContent=error.message||'Please try again.';if(error.signIn){const login=document.createElement('a');login.href='/login';login.target='_blank';login.rel='noopener';login.textContent='Sign in';box.append(' ',login);}box.scrollIntoView({block:'nearest'});}
 function toggleMenu(open){document.body.classList.toggle('menuopen',open);by('scrim').hidden=!open;by('menuToggle').setAttribute('aria-expanded',String(open));if(open)by('menu').querySelector('[aria-current=page]')?.focus();}
 by('menuToggle').onclick=()=>toggleMenu(!document.body.classList.contains('menuopen'));
 by('scrim').onclick=()=>toggleMenu(false);

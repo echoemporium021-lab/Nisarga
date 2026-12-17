@@ -31,6 +31,23 @@ def exercise(url):
         for field, value in {"full_name":"Anjali Shah","company":"Field Studio","slug":"field-studio",
                              "services":"Exhibition lighting","email":"hidden@example.test"}.items():
             p.locator(f"[name={field}]").fill(value)
+        # An expired session or a successful HTML access page cannot acknowledge a save.
+        def intercept(route):
+            if route.request.method == "PUT":
+                route.fulfill(status=200, content_type="text/html", body="<html>Sign in</html>")
+            else:
+                route.continue_()
+
+        p.route("**/api/profile", intercept)
+        p.get_by_role("button",name="Publish profile").click()
+        expect(p.locator(".actionError")).to_contain_text("did not confirm")
+        expect(p.locator("[name=company]")).to_have_value("Field Studio")
+        p.unroute("**/api/profile", intercept)
+        p.route("**/api/profile", lambda route: route.fulfill(status=401, json={"detail":"Session expired"}))
+        p.get_by_role("button",name="Publish profile").click()
+        expect(p.locator(".actionError a")).to_have_attribute("href","/login")
+        expect(p.locator("[name=company]")).to_have_value("Field Studio")
+        p.unroute("**/api/profile")
         p.get_by_role("button",name="Publish profile").click()
         expect(p.get_by_role("button",name="Save changes")).to_be_visible()
         p.locator("[name=designation]").fill("Director")

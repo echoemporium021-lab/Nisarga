@@ -24,20 +24,12 @@ async function api(path, payload) {
       body: payload === undefined ? undefined : JSON.stringify(payload),
       credentials: "same-origin",
       cache: "no-store",
-      signal: AbortSignal.timeout(30000)
+      signal: globalThis.AbortSignal?.timeout?.(30000)
     });
   } catch {
     throw new Error("The server could not be reached. Check your connection and try again.");
   }
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    const detail = data.detail;
-    const message = Array.isArray(detail) ? detail[0]?.msg : detail;
-    const error = new Error(typeof message === "string" ? message : "The request could not be completed. Please try again.");
-    error.status = response.status;
-    throw error;
-  }
-  return data;
+  return readApiResponse(response);
 }
 
 async function copyValue(value, statusId) {

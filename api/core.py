@@ -246,6 +246,9 @@ def owner(request: Request) -> str:
             row = tx.execute("SELECT user_id FROM sessions WHERE token_hash=? AND expires_at>?",
                              (digest(token), int(time.time()))).fetchone()
         if row:
+            expected = request.headers.get("x-nisarga-owner")
+            if expected and expected != row["user_id"]:
+                raise HTTPException(409, "The signed-in account changed. Sign in to the original account to save these edits.")
             _principal.set(row["user_id"])
             return row["user_id"]
     raise HTTPException(401, "Sign in to open your private dashboard.")

@@ -61,6 +61,13 @@ class AccountTests(unittest.TestCase):
             tx.execute("UPDATE sessions SET expires_at=?", (int(time.time())-5,))
         self.assertEqual(self.client.get("/api/auth/me").status_code, 401)
 
+    def test_stale_form_cannot_write_under_another_active_account(self):
+        self.register()
+        response = self.client.post("/api/auth/delete", json={"password": PASSWORD},
+                                    headers={"X-Nisarga-Owner": "different-account"})
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(self.client.get("/api/auth/me").json()["email"], EMAIL)
+
     def test_cross_origin_actions_and_body_bounds(self):
         self.register()
         for headers in ({"Origin":"https://elsewhere.example"}, {"sec-fetch-site":"cross-site"}):
