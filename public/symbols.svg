@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="identity" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="3"/><circle cx="8" cy="10" r="2"/><path d="M5 16c0-3.6 6-3.6 6 0m3-6h4m-4 4h3"/></symbol>
+<symbol id="spark" viewBox="0 0 24 24"><path d="m12 2 1.9 5.8L20 10l-6.1 2.2L12 18l-2-5.8L4 10l6-2.2L12 2Zm7 13 .9 2.2L22 18l-2.1.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/></symbol>
+<symbol id="connect" viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><path d="M2 20v-2a6 6 0 0 1 12 0v2m4-14v8m-4-4h8"/></symbol>
+<symbol id="link" viewBox="0 0 24 24"><path d="m10 13 4-4m-3.5-2.5 2-2a4.3 4.3 0 0 1 6.1 6.1l-2.2 2.2m-3 3-2 2a4.3 4.3 0 0 1-6.1-6.1l2.2-2.2"/></symbol>
+<symbol id="share" viewBox="0 0 24 24"><path d="M12 15V3m-4 4 4-4 4 4M6 12H4v8h16v-8h-2"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+</defs></svg>

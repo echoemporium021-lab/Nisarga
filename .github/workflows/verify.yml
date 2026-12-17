@@ -1,0 +1,42 @@
+name: Verify Nisarga
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: migration_owner
+          POSTGRES_PASSWORD: disposable-ci-migration
+          POSTGRES_DB: nisarga_ci
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 4s --health-timeout 4s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: sudo apt-get update && sudo apt-get install -y libzbar0
+      - run: pip install -r requirements-dev.txt
+      - run: playwright install --with-deps chromium
+      - run: ruff check api main.py scripts tests
+      - run: mypy api main.py
+      - run: python scripts/build.py
+      - run: for file in public/*.js; do node --check "$file"; done
+      - run: python -m unittest discover -v
+      - run: python -m tests.browser_journey
+      - name: Verify PostgreSQL runtime role and RLS
+        env:
+          MIGRATION_DATABASE_URL: postgresql://migration_owner:disposable-ci-migration@localhost:5432/nisarga_ci
+          DATABASE_URL: postgresql://nisarga_runtime:disposable-ci-runtime@localhost:5432/nisarga_ci
+          NISARGA_DISPOSABLE_POSTGRES: '1'
+        run: |
+          psql "$MIGRATION_DATABASE_URL" -v ON_ERROR_STOP=1 -c "CREATE ROLE nisarga_runtime WITH LOGIN PASSWORD 'disposable-ci-runtime' NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS"
+          python -m api.core migrate
+          python -m tests.postgres_gate

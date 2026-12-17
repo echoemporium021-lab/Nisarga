@@ -1,0 +1,13 @@
+.git
+.env
+.env.*
+.data
+.venv
+tests
+artifacts
+*.bundle
+*.sqlite*
+__pycache__
+docs
+.github
+legacy/

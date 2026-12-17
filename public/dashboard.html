@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0d1412">
+<meta name="robots" content="noindex,nofollow"><title>Workspace · Nisarga</title>
+<link rel="icon" href="/static/nisarga-mark.svg"><link rel="stylesheet" href="/static/dashboard.css"><script defer src="/static/dashboard.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to workspace</a>
+<div class="shell">
+<aside id="sidebar">
+  <a class="brand" href="/"><img src="/static/nisarga-mark.svg" alt="" width="35" height="35">Nisarga</a>
+  <div class="sideheading">Workspace</div><nav id="menu" aria-label="Owner workspace"></nav>
+  <div class="sidefoot"><span class="avatar small" id="userMark">N</span><div><strong id="sideName">Your account</strong><small>Private workspace</small></div></div>
+</aside>
+<button id="scrim" aria-label="Close navigation" hidden></button>
+<div class="content">
+<header class="bar"><button class="iconbutton menubutton" id="menuToggle" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation">☰</button><span class="breadcrumb">Workspace <span>/</span> <b id="crumb">Overview</b></span><a href="#share" class="topshare">Share profile</a></header>
+<main id="main" tabindex="-1" aria-busy="true"><div class="load">Opening your workspace…</div></main>
+</div></div>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<dialog id="modal" aria-labelledby="modalTitle"><div class="dialoghead"><h2 id="modalTitle"></h2><button class="iconbutton" id="closeDialog" aria-label="Close dialog">×</button></div><div id="modalBody"></div></dialog>
+</body>
+</html>

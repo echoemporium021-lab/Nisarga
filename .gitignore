@@ -1,0 +1,14 @@
+.data/
+.venv/
+.env
+.env.*
+!.env.example
+.vercel/
+__pycache__/
+*.py[cod]
+*.db
+*.sqlite*
+.mypy_cache/
+.ruff_cache/
+build/
+artifacts/
