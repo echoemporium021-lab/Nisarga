@@ -52,8 +52,17 @@ async function auth(path: string, body: unknown) {
   if (!r.ok) {
     if (d?.error_code === "email_not_confirmed")
       throw new Error("Email not confirmed");
-    if (r.status === 429)
-      throw new Error("Too many attempts. Wait a minute before trying again.");
+    if (r.status === 429) {
+      const limit =
+        d?.error_code === "over_email_send_rate_limit" ||
+        /email rate limit/i.test(d?.msg || d?.message || "");
+      if (limit) {
+        throw new Error(
+          "Email limit reached. No new link was sent. Check the most recent email or try again in an hour.",
+        );
+      }
+      throw new Error("Too many attempts. Please wait before retrying.");
+    }
     throw new Error(
       d?.msg ||
         d?.message ||

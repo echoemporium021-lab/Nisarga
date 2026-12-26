@@ -32,8 +32,20 @@ test("unconfirmed login can request a fresh signup link without resending a pass
   globalThis.fetch = async () => new Response(null, { status: 429 });
   await assert.rejects(
     resendConfirmation("owner@example.test"),
-    /Wait a minute/,
+    /Too many attempts/,
   );
+});
+test("email quota errors never claim delivery or promise a one-minute reset", async () => {
+  for (const body of [
+    { error_code: "over_email_send_rate_limit" },
+    { msg: "email rate limit exceeded" },
+  ]) {
+    globalThis.fetch = async () => Response.json(body, { status: 429 });
+    await assert.rejects(
+      resendConfirmation("owner@example.test"),
+      /No new link was sent.*an hour/,
+    );
+  }
 });
 test("only a confirmed published profile produces a shareable slug", async () => {
   for (const flag of [true, false, undefined]) {
