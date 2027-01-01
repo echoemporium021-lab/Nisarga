@@ -105,25 +105,52 @@ export async function signOut() {
     }).catch(() => {});
   setSession(null);
 }
+const refreshing = new Map<string, Promise<void>>();
+
 async function refreshSession(s: Session) {
-  if (!s.refresh_token) return s;
   const d = await auth("token?grant_type=refresh_token", {
     refresh_token: s.refresh_token,
   });
-  const next = { ...s, ...d, expires_at: Date.now() + d.expires_in * 1000 };
-  setSession(next);
-  return next;
+  // Another tab may have signed out, switched users, or rotated the token.
+  const current = getSession();
+  if (current?.user.id !== s.user.id || current.refresh_token !== s.refresh_token)
+    return;
+  if (!d.access_token || !d.refresh_token || !(d.expires_in > 0) ||
+      (d.user && d.user.id !== s.user.id))
+    throw new Error("Invalid session response");
+  setSession({ ...s, ...d, expires_at: Date.now() + d.expires_in * 1000 });
 }
-export async function api(path: string, options: RequestInit = {}) {
-  let s = getSession();
-  if (s && s.expires_at && s.expires_at < Date.now() + 30000) {
+
+export async function api(
+  path: string,
+  options: RequestInit = {},
+  ownerId?: string,
+) {
+  const s = getSession();
+  if (!s?.access_token || (ownerId && s.user.id !== ownerId))
+    throw new Error("Please sign in to the same account and retry.");
+  if (s.expires_at && s.expires_at < Date.now() + 30000) {
+    if (!s.refresh_token) throw new Error("Session expired. Sign in again.");
+    let pending = refreshing.get(s.refresh_token);
+    if (!pending) {
+      pending = refreshSession(s).finally(() => refreshing.delete(s.refresh_token));
+      refreshing.set(s.refresh_token, pending);
+    }
     try {
-      s = await refreshSession(s);
+      await pending;
     } catch {
-      setSession(null);
-      s = null;
+      // A temporary outage must not erase the session or downgrade a write.
+      throw new Error("Could not renew your session. Retry or sign in again.");
     }
   }
+  const current = getSession();
+  if (!current?.access_token || current.user.id !== s.user.id ||
+      (current.expires_at && current.expires_at <= Date.now()))
+    throw new Error("Session changed. Sign in again.");
+  return rest(path, options, current);
+}
+
+async function rest(path: string, options: RequestInit = {}, s?: Session) {
   const headers = new Headers(options.headers);
   headers.set("apikey", KEY);
   if (s?.access_token) headers.set("Authorization", "Bearer " + s.access_token);
@@ -145,7 +172,9 @@ export async function api(path: string, options: RequestInit = {}) {
   return payload.trim() ? JSON.parse(payload) : null;
 }
 export async function saveProfile(s: Session, p: Profile) {
-  const existing = await api(
+  const ownerApi = (path: string, options?: RequestInit) =>
+    api(path, options, s.user.id);
+  const existing = await ownerApi(
     "profiles?user_id=eq." + encodeURIComponent(s.user.id) + "&select=slug",
   );
   const slug = existing?.[0]?.slug || slugify(p.name) + "-" + s.user.id;
@@ -162,25 +191,30 @@ export async function saveProfile(s: Session, p: Profile) {
     is_public: true,
     updated_at: new Date().toISOString(),
   };
-  await api("profiles?on_conflict=user_id", {
+  await ownerApi("profiles?on_conflict=user_id", {
     method: "POST",
     headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
     body: JSON.stringify(row),
   });
-  await api("profile_contact_details?on_conflict=user_id", {
-    method: "POST",
-    headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
-    body: JSON.stringify({
-      user_id: s.user.id,
-      email: p.email,
-      phone: p.phone,
-      updated_at: new Date().toISOString(),
-    }),
-  });
+  try {
+    await ownerApi("profile_contact_details?on_conflict=user_id", {
+      method: "POST",
+      headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+      body: JSON.stringify({
+        user_id: s.user.id,
+        email: p.email,
+        phone: p.phone,
+        updated_at: new Date().toISOString(),
+      }),
+    });
+  } catch (error) {
+    const reason = error instanceof Error ? " " + error.message : "";
+    throw new Error("Profile published. Contact details could not be confirmed." + reason);
+  }
   return slug;
 }
 export async function loadPublicProfile(slug: string) {
-  const rows = await api(
+  const rows = await rest(
     "public_profiles?slug=eq." +
       encodeURIComponent(slug) +
       "&select=user_id,slug,display_name,headline,company,location,website,about,avatar_url",
@@ -209,7 +243,7 @@ export async function sendConnectionRequest(
       message,
       status: "pending",
     }),
-  });
+  }, s.user.id);
 }
 
 export async function loadMyProfile(s: Session) {
@@ -217,11 +251,15 @@ export async function loadMyProfile(s: Session) {
     "profiles?user_id=eq." +
       s.user.id +
       "&select=slug,is_public,display_name,headline,company,location,website,about",
+    {},
+    s.user.id,
   );
   const row = rows?.[0];
   if (!row) return null;
   const details = await api(
     "profile_contact_details?user_id=eq." + s.user.id + "&select=email,phone",
+    {},
+    s.user.id,
   );
   const d = details?.[0] || {};
   return {

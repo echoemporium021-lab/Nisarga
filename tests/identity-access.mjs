@@ -48,6 +48,10 @@ test("email quota errors never claim delivery or promise a one-minute reset", as
   }
 });
 test("only a confirmed published profile produces a shareable slug", async () => {
+  globalThis.window = {};
+  globalThis.localStorage = {
+    getItem: () => JSON.stringify({ user: { id: "test" }, access_token: "fixture" }),
+  };
   for (const flag of [true, false, undefined]) {
     globalThis.fetch = async (url) =>
       Response.json(
