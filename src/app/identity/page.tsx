@@ -33,6 +33,7 @@ export default function IdentityPage() {
   const [profile, setProfile] = useState<Profile>(blank);
   const [saved, setSaved] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
   const [cloud, setCloud] = useState(false);
@@ -69,10 +70,13 @@ export default function IdentityPage() {
               );
           }
         } catch {
-          if (alive)
+          if (alive) {
+            setLoadFailed(true);
             setStatus(
-              "Could not load your cloud profile. Check your connection before saving.",
+              "Could not load your profile. Reload or sign in again before editing to avoid overwriting saved details.",
             );
+          }
+          return;
         }
       }
       if (alive) setLoaded(true);
@@ -234,6 +238,12 @@ export default function IdentityPage() {
                   ? "Save and publish"
                   : "Save draft on this device"}
             </button>
+            {loadFailed && (
+              <div className="mt-3 flex gap-4 text-sm underline">
+                <button onClick={() => window.location.reload()}>Reload profile</button>
+                <Link href="/login">Sign in again</Link>
+              </div>
+            )}
             {saved && (
               <p className="mt-3 text-center text-xs text-[#A4D5A2]">
                 <Check size={14} className="inline mr-1" />
